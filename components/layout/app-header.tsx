@@ -1,6 +1,7 @@
 import { GlobalSearch } from "@/components/layout/global-search";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NotificationsBell } from "@/components/layout/notifications-bell";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserSwitcher } from "@/components/layout/user-switcher";
 import type { NotificationRow, UserRow } from "@/types";
 
@@ -26,6 +27,7 @@ export function AppHeader({
         <GlobalSearch />
       </div>
       <div className="flex flex-none items-center gap-1.5">
+        <ThemeToggle />
         <NotificationsBell
           notifications={notifications}
           unreadCount={unreadCount}

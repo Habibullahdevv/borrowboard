@@ -28,8 +28,8 @@
 
   /* Text */
   --color-text: #20242c;
-  --color-text-secondary: #626b78;
-  --color-text-muted: #8a929e;
+  --color-text-secondary: #4d5765;
+  --color-text-muted: #6b7482;
   --color-text-inverse: #ffffff;
 
   /* Borders */
@@ -123,6 +123,61 @@
   --sidebar-ring: var(--color-primary);
 }
 
+/* ---------- Dark theme ---------- */
+
+.dark {
+  color-scheme: dark;
+
+  --color-page: #0f1115;
+  --color-surface: #161a20;
+  --color-surface-subtle: #1b2027;
+  --color-surface-muted: #1f242b;
+  --color-surface-hover: #232a33;
+
+  --color-text: #f2f4f7;
+  --color-text-secondary: #b6beca;
+  --color-text-muted: #8d97a5;
+  --color-text-inverse: #0f1115;
+
+  --color-border: #2a313b;
+  --color-border-strong: #3a424e;
+  --color-divider: #242a33;
+
+  --color-primary: #6ea8fe;
+  --color-primary-hover: #8ab8ff;
+  --color-primary-pressed: #5596f0;
+  --color-primary-soft: #17243a;
+  --color-primary-border: #24405f;
+
+  --color-success: #4ade80;
+  --color-success-soft: #10261b;
+  --color-success-border: #1e4d35;
+
+  --color-warning: #fbbf24;
+  --color-warning-soft: #2a2211;
+  --color-warning-border: #4d3d15;
+
+  --color-danger: #f87171;
+  --color-danger-soft: #2b1518;
+  --color-danger-border: #4d2328;
+
+  --color-info: #7fb2f0;
+  --color-info-soft: #122236;
+  --color-info-border: #1e3a57;
+
+  --color-focus: rgba(110, 168, 254, 0.35);
+
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-popover: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 18px 48px rgba(0, 0, 0, 0.55);
+}
+
+/* White surfaces follow the surface token in dark mode */
+.dark [class~="bg-white"],
+.dark [class~="bg-white/95"] {
+  background-color: var(--color-surface);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -191,14 +246,14 @@
 
 .status-badge {
   display: inline-flex;
-  min-height: 19px;
+  min-height: 20px;
   align-items: center;
   justify-content: center;
   gap: 4px;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   padding: 2px 8px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
@@ -269,7 +324,7 @@
 .page-description {
   margin: 6px 0 0;
   color: var(--color-text-secondary);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
 }
 

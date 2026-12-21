@@ -160,7 +160,7 @@ export function ItemForm({ item, ownerName }: ItemFormProps) {
           id="item-image-file"
           name="imageFile"
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif"
+          accept="image/*"
           onChange={(event) => {
             const file = event.target.files?.[0];
             setPreview(
@@ -169,8 +169,8 @@ export function ItemForm({ item, ownerName }: ItemFormProps) {
           }}
         />
         <p className="text-[11px] text-[var(--color-text-muted)]">
-          JPG, PNG, WebP or GIF up to 3 MB. An uploaded file replaces the URL
-          above.
+          JPG, PNG, WebP or GIF up to 3 MB. On a phone you can take a picture
+          with your camera. An uploaded file replaces the URL above.
         </p>
         <FieldError messages={state.fieldErrors?.imageFile} />
         {preview ? (

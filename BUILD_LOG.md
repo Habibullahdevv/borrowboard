@@ -49,7 +49,16 @@ Browser walkthrough of the official judge script found and fixed one real bug:
 - **Photo upload:** public `item-images` Supabase Storage bucket, server-side upload in the item action (JPG/PNG/WebP/GIF, max 3 MB, validated), `experimental.serverActions.bodySizeLimit` raised to 4 MB. Verified end to end: uploaded a photo in the browser and the stored public URL renders on the item page.
 - Seed migration updated with the photos and extra returned requests (one late, one on time) so a fresh database demonstrates the full trust range; the same rows were applied to the live database.
 
-## Stage 8 — Deploy
+## Stage 9 — Dark mode, profile photos, reminders and warnings
+
+- **Dark/light theme** via `next-themes` (already installed with shadcn's toaster, so no new dependency): a sun/moon toggle in the header, `.dark` token overrides in globals.css, persisted across reloads.
+- **Profile photos:** public `avatars` Supabase Storage bucket, upload in Settings (2 MB limit, validated type), shown in the header switcher, settings list, item cards and request rows.
+- **Pickup locations** on items, shown on marketplace cards, item detail and the listing form.
+- **Reminders and acknowledgeable warnings:** dashboard Attention Needed cards now have *Send reminder* (inserts a notification for the borrower) and *Acknowledge* (persists `owner_acknowledged_state`; the warning reappears if it escalates from due soon to overdue). Fixed a real refresh bug found in the browser: the DB write succeeded but the dashboard did not re-render until `refresh()` from `next/cache` was added to the actions.
+- **Readability pass:** stronger secondary/muted text contrast, larger metadata, 11px status badges, 14px page descriptions.
+- Migration `0003_avatars.sql` adds `users.avatar_url`, `requests.owner_acknowledged_state` and extends the overview view.
+
+## Stage 10 — Deploy
 
 - GitHub repo pushed; Vercel project linked; environment variables set for production/preview; Vercel Authentication protection disabled so judges can open the URL.
 - Production URL: https://borrowboard-seven.vercel.app

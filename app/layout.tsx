@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { connection } from "next/server";
 import { Toaster } from "@/components/ui/sonner";
+import { ThemeProvider } from "@/components/theme-provider";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { getAllUsers, getCurrentUser } from "@/lib/current-user";
@@ -40,22 +41,28 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   ]);
 
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} h-full antialiased`}
+    >
       <body className="min-h-full">
-        <div className="min-h-screen bg-[var(--color-page)]">
-          <AppSidebar pendingCount={pendingCount} />
-          <div className="flex min-h-screen flex-col md:pl-[232px]">
-            <AppHeader
-              currentUser={currentUser}
-              users={users}
-              notifications={notifications}
-              unreadCount={unreadCount}
-              pendingCount={pendingCount}
-            />
-            <main className="flex-1">{children}</main>
+        <ThemeProvider>
+          <div className="min-h-screen bg-[var(--color-page)]">
+            <AppSidebar pendingCount={pendingCount} />
+            <div className="flex min-h-screen flex-col md:pl-[232px]">
+              <AppHeader
+                currentUser={currentUser}
+                users={users}
+                notifications={notifications}
+                unreadCount={unreadCount}
+                pendingCount={pendingCount}
+              />
+              <main className="flex-1">{children}</main>
+            </div>
           </div>
-        </div>
-        <Toaster position="top-center" />
+          <Toaster position="top-center" />
+        </ThemeProvider>
       </body>
     </html>
   );

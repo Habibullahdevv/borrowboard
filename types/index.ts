@@ -17,6 +17,7 @@ export interface UserRow {
   id: string;
   name: string;
   avatar_color: string | null;
+  avatar_url: string | null;
   created_at: string;
 }
 
@@ -33,7 +34,7 @@ export interface ItemRow {
 }
 
 export interface ItemWithOwner extends ItemRow {
-  owner: Pick<UserRow, "id" | "name"> | null;
+  owner: Pick<UserRow, "id" | "name" | "avatar_url"> | null;
 }
 
 export interface RequestOverviewRow {
@@ -53,6 +54,9 @@ export interface RequestOverviewRow {
   borrower_name: string;
   is_overdue: boolean;
   days_overdue: number;
+  owner_avatar_url: string | null;
+  borrower_avatar_url: string | null;
+  owner_acknowledged_state: string | null;
 }
 
 export interface NotificationRow {

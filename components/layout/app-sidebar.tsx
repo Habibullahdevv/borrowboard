@@ -9,7 +9,7 @@ export function Brand({ onNavigate }: { onNavigate?: () => void }) {
       onClick={onNavigate}
       className="inline-flex items-center gap-2.5 text-[var(--color-text)]"
     >
-      <span className="inline-grid h-7 w-7 place-items-center rounded-lg bg-[var(--color-primary)] text-white">
+      <span className="inline-grid h-7 w-7 place-items-center rounded-lg bg-[var(--color-primary)] text-[var(--color-text-inverse)]">
         <BookOpen size={15} strokeWidth={2.1} aria-hidden="true" />
       </span>
       <span className="text-base font-semibold tracking-[-0.35px]">

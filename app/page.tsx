@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { AttentionActions } from "@/components/dashboard/attention-actions";
 import { TrustMeter } from "@/components/trust-meter";
 import { RequestActionButton } from "@/components/requests/request-action-button";
 import { RequestRow, RequestSection } from "@/components/requests/request-row";
@@ -78,6 +79,12 @@ export default async function DashboardPage() {
     ...data.lentRequests.map((request) => request.borrower_id),
   ]);
   const myTrust = trustScores[user.id] ?? 100;
+  const attentionOverdue = data.overdueRequests.filter(
+    (request) => request.owner_acknowledged_state !== "overdue",
+  );
+  const attentionDueSoon = data.dueSoonRequests.filter(
+    (request) => request.owner_acknowledged_state !== "due_soon",
+  );
 
   return (
     <div className="page-content">
@@ -192,8 +199,7 @@ export default async function DashboardPage() {
               Attention Needed
             </h2>
           </div>
-          {data.overdueRequests.length === 0 &&
-          data.dueSoonRequests.length === 0 ? (
+          {attentionOverdue.length === 0 && attentionDueSoon.length === 0 ? (
             <div className="rounded-[12px] border border-[var(--color-success-border)] bg-[var(--color-success-soft)] p-4">
               <p className="flex items-center gap-2 text-[11px] font-semibold text-[var(--color-success)]">
                 <CheckCircle2 size={13} aria-hidden="true" />
@@ -205,7 +211,7 @@ export default async function DashboardPage() {
             </div>
           ) : (
             <div className="flex flex-col gap-2">
-              {data.overdueRequests.map((request) => (
+              {attentionOverdue.map((request) => (
                 <div
                   key={request.id}
                   className="rounded-[12px] border border-[var(--color-danger-border)] bg-[var(--color-danger-soft)] p-3.5"
@@ -229,9 +235,10 @@ export default async function DashboardPage() {
                     View details
                     <ArrowRight size={10} aria-hidden="true" />
                   </Link>
+                  <AttentionActions requestId={request.id} state="overdue" />
                 </div>
               ))}
-              {data.dueSoonRequests.map((request) => {
+              {attentionDueSoon.map((request) => {
                 const days = daysUntilDue(request.return_date);
                 return (
                   <div
@@ -257,6 +264,7 @@ export default async function DashboardPage() {
                       View details
                       <ArrowRight size={10} aria-hidden="true" />
                     </Link>
+                    <AttentionActions requestId={request.id} state="due_soon" />
                   </div>
                 );
               })}

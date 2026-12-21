@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Check, Database, Users } from "lucide-react";
+import { Check, Users } from "lucide-react";
 import { UserAvatar } from "@/components/user-avatar";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { getAllUsers, getCurrentUser } from "@/lib/current-user";
@@ -46,7 +46,12 @@ export default async function SettingsPage() {
                 key={user.id}
                 className="flex items-center gap-2.5 border-b border-[var(--color-divider)] py-2.5 last:border-0"
               >
-                <UserAvatar name={user.name} color={user.avatar_color} size={24} />
+                <UserAvatar
+                  name={user.name}
+                  color={user.avatar_color}
+                  src={user.avatar_url}
+                  size={24}
+                />
                 <span className="flex-1 text-xs font-medium text-[var(--color-text)]">
                   {user.name}
                 </span>
@@ -59,31 +64,6 @@ export default async function SettingsPage() {
               </li>
             ))}
           </ul>
-        </section>
-
-        <section className="rounded-[12px] border border-[var(--color-border)] bg-white p-5 shadow-[var(--shadow-card)] lg:col-span-2">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--color-text)]">
-            <Database size={14} aria-hidden="true" />
-            About this build
-          </h2>
-          <dl className="mt-3 grid grid-cols-1 gap-x-8 gap-y-2 text-[11px] sm:grid-cols-3">
-            <div>
-              <dt className="text-[var(--color-text-muted)]">Product</dt>
-              <dd className="font-medium text-[var(--color-text)]">BorrowBoard</dd>
-            </div>
-            <div>
-              <dt className="text-[var(--color-text-muted)]">Stack</dt>
-              <dd className="font-medium text-[var(--color-text)]">
-                Next.js · Supabase · Tailwind
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[var(--color-text-muted)]">Data</dt>
-              <dd className="font-medium text-[var(--color-text)]">
-                Live from the database
-              </dd>
-            </div>
-          </dl>
         </section>
       </div>
     </div>

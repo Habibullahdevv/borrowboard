@@ -10,10 +10,10 @@ import type {
 } from "@/types";
 
 const ITEM_SELECT =
-  "id,owner_id,name,category,description,image_url,pickup_location,status,created_at, owner:users!items_owner_id_fkey(id,name)";
+  "id,owner_id,name,category,description,image_url,pickup_location,status,created_at, owner:users!items_owner_id_fkey(id,name,avatar_url)";
 
 const REQUEST_OVERVIEW_SELECT =
-  "id,item_id,borrower_id,return_date,status,created_at,approved_at,returned_at,item_name,category,image_url,owner_id,owner_name,borrower_name,is_overdue,days_overdue";
+  "id,item_id,borrower_id,return_date,status,created_at,approved_at,returned_at,item_name,category,image_url,owner_id,owner_name,borrower_name,is_overdue,days_overdue,owner_avatar_url,borrower_avatar_url,owner_acknowledged_state";
 
 export async function getPendingRequestCount(ownerId: string): Promise<number> {
   const { count, error } = await getSupabase()

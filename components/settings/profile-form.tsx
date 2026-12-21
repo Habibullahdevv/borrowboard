@@ -28,6 +28,9 @@ export function ProfileForm({ user }: { user: UserRow }) {
   );
   const [name, setName] = useState(user.name);
   const [color, setColor] = useState(user.avatar_color ?? AVATAR_COLORS[0]);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(
+    user.avatar_url,
+  );
 
   useEffect(() => {
     if (state.ok) toast.success(state.message ?? "Profile updated");
@@ -39,7 +42,12 @@ export function ProfileForm({ user }: { user: UserRow }) {
       <input type="hidden" name="avatarColor" value={color} />
 
       <div className="flex items-center gap-3">
-        <UserAvatar name={name || user.name} color={color} size={44} />
+        <UserAvatar
+          name={name || user.name}
+          color={color}
+          src={photoPreview}
+          size={44}
+        />
         <div className="min-w-0 flex-1">
           <Label htmlFor="profile-name">Display name</Label>
           <Input
@@ -57,6 +65,31 @@ export function ProfileForm({ user }: { user: UserRow }) {
             </p>
           ) : null}
         </div>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="avatar-file">Profile photo</Label>
+        <Input
+          id="avatar-file"
+          name="avatarFile"
+          type="file"
+          accept="image/*"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            setPhotoPreview(
+              file ? URL.createObjectURL(file) : user.avatar_url,
+            );
+          }}
+        />
+        <p className="text-[11px] text-[var(--color-text-muted)]">
+          JPG, PNG, WebP or GIF up to 2 MB. On a phone you can take a picture
+          with your camera.
+        </p>
+        {state.fieldErrors?.avatarFile ? (
+          <p className="text-[11px] text-[var(--color-danger)]">
+            {state.fieldErrors.avatarFile[0]}
+          </p>
+        ) : null}
       </div>
 
       <div>

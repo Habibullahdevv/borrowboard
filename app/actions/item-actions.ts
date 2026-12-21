@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/current-user";
 import { getSupabase } from "@/lib/supabase/server";
+import { ALLOWED_IMAGE_TYPES, MAX_ITEM_IMAGE_BYTES } from "@/lib/uploads";
 import { CATEGORIES } from "@/types";
 import type { ActionState } from "@/types";
 
@@ -39,8 +40,7 @@ function revalidateItemRoutes(id?: string): void {
   if (id) revalidatePath(`/items/${id}`);
 }
 
-const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
-const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const MAX_IMAGE_BYTES = MAX_ITEM_IMAGE_BYTES;
 
 function readImageFile(formData: FormData): File | null {
   const file = formData.get("imageFile");

@@ -83,6 +83,7 @@ export function UserSwitcher({ currentUser, users }: UserSwitcherProps) {
             <UserAvatar
               name={currentUser.name}
               color={currentUser.avatar_color}
+              src={currentUser.avatar_url}
             />
             <ChevronDown
               size={13}
@@ -104,6 +105,7 @@ export function UserSwitcher({ currentUser, users }: UserSwitcherProps) {
               <UserAvatar
                 name={user.name}
                 color={user.avatar_color}
+                src={user.avatar_url}
                 size={22}
               />
               <span className="flex-1 text-xs font-medium">{user.name}</span>

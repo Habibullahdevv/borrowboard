@@ -4,7 +4,7 @@ import type { UserRow } from "@/types";
 
 export const CURRENT_USER_COOKIE = "borrowboard_user_id";
 
-const USER_COLUMNS = "id,name,avatar_color,created_at";
+const USER_COLUMNS = "id,name,avatar_color,avatar_url,created_at";
 
 /**
  * The current user comes from the httpOnly cookie, falling back to the first

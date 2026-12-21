@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { ItemImage } from "@/components/items/item-image";
 import { StatusBadge } from "@/components/status-badge";
 import { TrustChip } from "@/components/trust-meter";
+import { UserAvatar } from "@/components/user-avatar";
 import { formatDate, isDueSoon } from "@/lib/status";
 import type { RequestOverviewRow } from "@/types";
 import type { ReactNode } from "react";
@@ -49,7 +50,20 @@ export function RequestRow({
             <StatusBadge status="due_soon" />
           ) : null}
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] text-[var(--color-text-secondary)]">
+        <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-[var(--color-text-secondary)]">
+          <UserAvatar
+            name={
+              perspective === "owner"
+                ? request.borrower_name
+                : request.owner_name
+            }
+            src={
+              perspective === "owner"
+                ? request.borrower_avatar_url
+                : request.owner_avatar_url
+            }
+            size={14}
+          />
           <span>
             {perspective === "owner"
               ? `Borrower: ${request.borrower_name}`

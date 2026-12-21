@@ -77,7 +77,11 @@ export function ItemCard({
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-3">
           <span className="inline-flex min-w-0 items-center gap-1.5 text-[10px] text-[var(--color-text-secondary)]">
-            <UserAvatar name={item.owner?.name ?? "?"} size={18} />
+            <UserAvatar
+              name={item.owner?.name ?? "?"}
+              src={item.owner?.avatar_url}
+              size={18}
+            />
             <span className="truncate">{item.owner?.name ?? "Unknown"}</span>
           </span>
           <span className="inline-flex flex-none items-center gap-0.5 text-[10px] font-semibold text-[var(--color-primary)]">

@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { CURRENT_USER_COOKIE, getCurrentUser } from "@/lib/current-user";
 import { getSupabase } from "@/lib/supabase/server";
+import { ALLOWED_IMAGE_TYPES, MAX_AVATAR_BYTES } from "@/lib/uploads";
 import type { ActionState } from "@/types";
 
 const redirectSchema = z
@@ -94,6 +95,33 @@ export async function addStudentAction(
   return { ok: true };
 }
 
+async function uploadAvatar(
+  file: File,
+  userId: string,
+): Promise<{ url?: string; error?: string }> {
+  if (file.size > MAX_AVATAR_BYTES) {
+    return { error: "Photo must be 2 MB or smaller" };
+  }
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    return { error: "Use a JPG, PNG, WebP or GIF image" };
+  }
+
+  const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+  const path = `${userId}/${crypto.randomUUID()}.${extension}`;
+  const supabase = getSupabase();
+
+  const { error } = await supabase.storage
+    .from("avatars")
+    .upload(path, Buffer.from(await file.arrayBuffer()), {
+      contentType: file.type,
+    });
+
+  if (error) return { error: `Upload failed: ${error.message}` };
+
+  const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+  return { url: data.publicUrl };
+}
+
 export async function updateProfileAction(
   _prevState: ActionState,
   formData: FormData,
@@ -108,12 +136,30 @@ export async function updateProfileAction(
   }
 
   const user = await getCurrentUser();
+
+  let avatarUrl: string | undefined;
+  const avatarFile = formData.get("avatarFile");
+  if (avatarFile instanceof File && avatarFile.size > 0) {
+    const uploaded = await uploadAvatar(avatarFile, user.id);
+    if (uploaded.error) {
+      return { ok: false, fieldErrors: { avatarFile: [uploaded.error] } };
+    }
+    avatarUrl = uploaded.url;
+  }
+
+  const update: {
+    name: string;
+    avatar_color: string | null;
+    avatar_url?: string;
+  } = {
+    name: parsed.data.name,
+    avatar_color: parsed.data.avatarColor || null,
+  };
+  if (avatarUrl) update.avatar_url = avatarUrl;
+
   const { error } = await getSupabase()
     .from("users")
-    .update({
-      name: parsed.data.name,
-      avatar_color: parsed.data.avatarColor || null,
-    })
+    .update(update)
     .eq("id", user.id);
 
   if (error) return { ok: false, error: error.message };
