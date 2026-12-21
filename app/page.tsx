@@ -1,69 +1,231 @@
-import Image from "next/image";
+import type { Metadata } from "next";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  HandCoins,
+  Inbox,
+  Package,
+  type LucideIcon,
+} from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
+import { RequestActionButton } from "@/components/requests/request-action-button";
+import { RequestRow, RequestSection } from "@/components/requests/request-row";
+import { getCurrentUser } from "@/lib/current-user";
+import { getDashboardData } from "@/lib/queries";
+import { formatDate } from "@/lib/status";
 
-export default function Home() {
+export const metadata: Metadata = { title: "Dashboard" };
+
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  description,
+  tone = "primary",
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: number;
+  description: string;
+  tone?: "primary" | "success" | "danger";
+}) {
+  const toneClass =
+    tone === "danger"
+      ? "bg-[var(--color-danger-soft)] text-[var(--color-danger)]"
+      : tone === "success"
+        ? "bg-[var(--color-success-soft)] text-[var(--color-success)]"
+        : "bg-[var(--color-primary-soft)] text-[var(--color-primary)]";
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="flex min-h-[104px] items-start gap-3 rounded-[12px] border border-[var(--color-border)] bg-white p-4 shadow-[var(--shadow-card)]">
+      <span
+        className={`grid h-[34px] w-[34px] flex-none place-items-center rounded-[9px] ${toneClass}`}
+      >
+        <Icon size={16} strokeWidth={1.9} aria-hidden="true" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p
+          className={`text-[23px] leading-[1.1] font-bold tracking-[-0.6px] ${
+            tone === "danger"
+              ? "text-[var(--color-danger)]"
+              : "text-[var(--color-text)]"
+          }`}
+        >
+          {value}
+        </p>
+        <p className="mt-1.5 text-[10px] font-medium tracking-[0.035em] text-[var(--color-text-secondary)] uppercase">
+          {label}
+        </p>
+        <p className="mt-0.5 text-[10px] leading-snug text-[var(--color-text-muted)]">
+          {description}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default async function DashboardPage() {
+  const user = await getCurrentUser();
+  const data = await getDashboardData(user.id);
+
+  return (
+    <div className="page-content">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-[-0.75px] text-[var(--color-text)]">
+          Hello, {user.name}!
+        </h1>
+        <p className="mt-1.5 text-[13px] text-[var(--color-text-secondary)]">
+          Here is what&apos;s happening in your borrow board today.
+        </p>
+      </div>
+
+      <div className="mb-7 grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <StatCard
+          icon={Package}
+          label="My Items"
+          value={data.myItems}
+          description="Items you have listed"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+        <StatCard
+          icon={CheckCircle2}
+          label="Available"
+          value={data.available}
+          description="Ready to be requested"
+          tone="success"
+        />
+        <StatCard
+          icon={HandCoins}
+          label="Active Lent"
+          value={data.activeLent}
+          description="Currently with borrowers"
+        />
+        <StatCard
+          icon={AlertTriangle}
+          label="Overdue"
+          value={data.overdue}
+          description="Past their return date"
+          tone="danger"
+        />
+      </div>
+
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(260px,0.85fr)]">
+        <RequestSection
+          title="Incoming Requests"
+          description="Pending requests for your items."
+          action={
+            <Link
+              href="/requests"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--color-primary)] hover:underline"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+              View all inbox
+              <ArrowRight size={11} aria-hidden="true" />
+            </Link>
+          }
+        >
+          {data.incoming.length === 0 ? (
+            <EmptyState
+              icon={Inbox}
+              title="No incoming requests"
+              description="When someone requests one of your items, it will appear here for approval."
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+          ) : (
+            data.incoming.map((request) => (
+              <RequestRow
+                key={request.id}
+                request={request}
+                perspective="owner"
+                actions={
+                  <>
+                    <RequestActionButton
+                      kind="approve"
+                      requestId={request.id}
+                      itemName={request.item_name}
+                    />
+                    <RequestActionButton
+                      kind="decline"
+                      requestId={request.id}
+                      itemName={request.item_name}
+                    />
+                  </>
+                }
+              />
+            ))
+          )}
+        </RequestSection>
+
+        <section>
+          <div className="mb-3.5 flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold tracking-[-0.25px] text-[var(--color-text)]">
+              Attention Needed
+            </h2>
+          </div>
+          {data.overdueRequests.length === 0 ? (
+            <div className="rounded-[12px] border border-[var(--color-success-border)] bg-[var(--color-success-soft)] p-4">
+              <p className="flex items-center gap-2 text-[11px] font-semibold text-[var(--color-success)]">
+                <CheckCircle2 size={13} aria-hidden="true" />
+                Everything is on time
+              </p>
+              <p className="mt-2 text-[11px] leading-relaxed text-[var(--color-text-secondary)]">
+                No borrowed items are past their return date.
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {data.overdueRequests.map((request) => (
+                <div
+                  key={request.id}
+                  className="rounded-[12px] border border-[var(--color-danger-border)] bg-[var(--color-danger-soft)] p-3.5"
+                >
+                  <p className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.04em] text-[var(--color-danger)] uppercase">
+                    <AlertTriangle size={12} aria-hidden="true" />
+                    Overdue · {request.days_overdue}{" "}
+                    {request.days_overdue === 1 ? "day" : "days"} late
+                  </p>
+                  <p className="mt-2 text-xs font-semibold text-[var(--color-text)]">
+                    {request.item_name}
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-[var(--color-text-secondary)]">
+                    Borrower: {request.borrower_name} · Due{" "}
+                    {formatDate(request.return_date)}
+                  </p>
+                  <Link
+                    href={`/items/${request.item_id}`}
+                    className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--color-danger)] hover:underline"
+                  >
+                    View details
+                    <ArrowRight size={10} aria-hidden="true" />
+                  </Link>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+
+      <div className="mt-5">
+        <RequestSection
+          title="Recent Activity"
+          description="Latest requests involving you."
+        >
+          {data.recent.length === 0 ? (
+            <EmptyState
+              icon={Inbox}
+              title="No activity yet"
+              description="Requests you send or receive will show up here."
+            />
+          ) : (
+            data.recent.map((request) => (
+              <RequestRow
+                key={request.id}
+                request={request}
+                perspective={request.owner_id === user.id ? "owner" : "borrower"}
+              />
+            ))
+          )}
+        </RequestSection>
+      </div>
     </div>
   );
 }
