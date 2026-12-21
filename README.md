@@ -20,6 +20,8 @@ Built for TECHX AI 2026 – Vibe Coding Challenge.
 - Double-booking prevented by a unique partial index and locking Postgres RPC functions
 - Overdue calculated automatically (`approved` + `return_date < today`), never stored
 - Due-soon reminders for lendings due within two days
+- Borrower trust meter (dashboard) and trust % shown to lenders on requests
+- Item photos: image URL or direct upload to Supabase Storage
 - Dashboards, Requests Inbox, My Stuff, notifications bell, user switcher with "Add student"
 - Responsive layout with loading, empty and error states
 

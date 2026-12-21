@@ -357,21 +357,28 @@ insert into public.users (id, name, avatar_color) values
   ('33333333-3333-4333-8333-333333333333', 'Usman', '#FFF4E5')
 on conflict (id) do nothing;
 
-insert into public.items (id, owner_id, name, category, description, status, created_at) values
+insert into public.items (id, owner_id, name, category, description, image_url, status, created_at) values
   ('a0000000-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111',
-   'Scientific Calculator', 'Electronics', 'Casio FX-991, great for engineering exams.', 'available', now() - interval '9 days'),
+   'Scientific Calculator', 'Electronics', 'Casio FX-991, great for engineering exams.',
+   'https://live.staticflickr.com/5556/15069043087_9fb3afb6ab_b.jpg', 'available', now() - interval '9 days'),
   ('a0000000-0000-4000-8000-000000000002', '22222222-2222-4222-8222-222222222222',
-   'Laptop', 'Electronics', 'ThinkPad for coursework and presentations.', 'lent_out', now() - interval '8 days'),
+   'Laptop', 'Electronics', 'ThinkPad for coursework and presentations.',
+   null, 'lent_out', now() - interval '8 days'),
   ('a0000000-0000-4000-8000-000000000003', '33333333-3333-4333-8333-333333333333',
-   'Programming Book', 'Books', 'Clean Code by Robert C. Martin.', 'available', now() - interval '7 days'),
+   'Programming Book', 'Books', 'Clean Code by Robert C. Martin.',
+   'https://live.staticflickr.com/2786/4408217066_2ca9a27634.jpg', 'available', now() - interval '7 days'),
   ('a0000000-0000-4000-8000-000000000004', '11111111-1111-4111-8111-111111111111',
-   'Football', 'Sports', 'Size 5 match ball, good for the campus ground.', 'available', now() - interval '6 days'),
+   'Football', 'Sports', 'Size 5 match ball, good for the campus ground.',
+   'https://live.staticflickr.com/7265/8168644501_6d58f6ed0a_b.jpg', 'available', now() - interval '6 days'),
   ('a0000000-0000-4000-8000-000000000005', '22222222-2222-4222-8222-222222222222',
-   'Lab Coat', 'Accessories', 'Medium lab coat for chemistry practicals.', 'available', now() - interval '5 days'),
+   'Lab Coat', 'Accessories', 'Medium lab coat for chemistry practicals.',
+   'https://live.staticflickr.com/1031/1378670697_13c1f527cf_b.jpg', 'available', now() - interval '5 days'),
   ('a0000000-0000-4000-8000-000000000006', '33333333-3333-4333-8333-333333333333',
-   'Headphones', 'Electronics', 'Over-ear noise cancelling headphones.', 'lent_out', now() - interval '12 days'),
+   'Headphones', 'Electronics', 'Over-ear noise cancelling headphones.',
+   'https://live.staticflickr.com/3050/2339825670_6b577463c6_b.jpg', 'lent_out', now() - interval '12 days'),
   ('a0000000-0000-4000-8000-000000000007', '11111111-1111-4111-8111-111111111111',
-   'Drawing Kit', 'Stationery', 'Compass, scale and drafting pens.', 'available', now() - interval '4 days')
+   'Drawing Kit', 'Stationery', 'Compass, scale and drafting pens.',
+   'https://live.staticflickr.com/4477/36646074744_7510618c22_b.jpg', 'available', now() - interval '4 days')
 on conflict (id) do nothing;
 
 insert into public.requests (id, item_id, borrower_id, return_date, status, created_at, approved_at, returned_at) values
@@ -394,7 +401,15 @@ insert into public.requests (id, item_id, borrower_id, return_date, status, crea
   -- Returned request
   ('b0000000-0000-4000-8000-000000000005', 'a0000000-0000-4000-8000-000000000005',
    '33333333-3333-4333-8333-333333333333', current_date - 1, 'returned',
-   now() - interval '6 days', now() - interval '6 days', now() - interval '1 day')
+   now() - interval '6 days', now() - interval '6 days', now() - interval '1 day'),
+  -- Late return (5 days late) so trust meters show a red case
+  ('b0000000-0000-4000-8000-000000000006', 'a0000000-0000-4000-8000-000000000004',
+   '22222222-2222-4222-8222-222222222222', current_date - 10, 'returned',
+   now() - interval '20 days', now() - interval '20 days', now() - interval '5 days'),
+  -- On-time return keeps a full green trust meter
+  ('b0000000-0000-4000-8000-000000000007', 'a0000000-0000-4000-8000-000000000007',
+   '33333333-3333-4333-8333-333333333333', current_date - 2, 'returned',
+   now() - interval '9 days', now() - interval '9 days', now() - interval '2 days')
 on conflict (id) do nothing;
 
 insert into public.notifications (id, user_id, item_id, message, read) values

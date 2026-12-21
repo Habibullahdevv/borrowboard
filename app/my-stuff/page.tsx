@@ -8,7 +8,7 @@ import { ListingCard } from "@/components/items/listing-card";
 import { RequestActionButton } from "@/components/requests/request-action-button";
 import { RequestRow, RequestSection } from "@/components/requests/request-row";
 import { getCurrentUser } from "@/lib/current-user";
-import { getMyStuffData } from "@/lib/queries";
+import { getMyStuffData, getTrustScores } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "My Stuff" };
 
@@ -25,6 +25,11 @@ export default async function MyStuffPage({
 
   const user = await getCurrentUser();
   const data = await getMyStuffData(user.id);
+  const trustScores = await getTrustScores(
+    [...data.incoming, ...data.lent, ...data.history]
+      .filter((request) => request.owner_id === user.id)
+      .map((request) => request.borrower_id),
+  );
 
   const activeByItem = new Map(data.lent.map((r) => [r.item_id, r]));
   const listings =
@@ -115,6 +120,7 @@ export default async function MyStuffPage({
                 key={request.id}
                 request={request}
                 perspective="owner"
+                borrowerTrust={trustScores[request.borrower_id]}
                 actions={
                   <>
                     <RequestActionButton
@@ -150,6 +156,7 @@ export default async function MyStuffPage({
                 key={request.id}
                 request={request}
                 perspective="owner"
+                borrowerTrust={trustScores[request.borrower_id]}
                 actions={
                   <RequestActionButton
                     kind="return"
@@ -222,6 +229,11 @@ export default async function MyStuffPage({
                 key={request.id}
                 request={request}
                 perspective={request.owner_id === user.id ? "owner" : "borrower"}
+                borrowerTrust={
+                  request.owner_id === user.id
+                    ? trustScores[request.borrower_id]
+                    : undefined
+                }
               />
             ))
           )}

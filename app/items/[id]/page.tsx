@@ -21,6 +21,7 @@ import {
   getItemById,
   getMyPendingRequestForItem,
   getRequestsForItem,
+  getTrustScores,
 } from "@/lib/queries";
 import { formatDate } from "@/lib/status";
 
@@ -42,6 +43,9 @@ export default async function ItemDetailPage({
     isOwner ? Promise.resolve(null) : getMyPendingRequestForItem(item.id, user.id),
     isOwner ? getRequestsForItem(item.id) : Promise.resolve([]),
   ]);
+  const trustScores = await getTrustScores(
+    ownerRequests.map((request) => request.borrower_id),
+  );
 
   const pendingRequests = ownerRequests.filter((r) => r.status === "pending");
   const historyRequests = ownerRequests.filter((r) => r.status !== "pending");
@@ -124,6 +128,7 @@ export default async function ItemDetailPage({
                       key={request.id}
                       request={request}
                       perspective="owner"
+                      borrowerTrust={trustScores[request.borrower_id]}
                       actions={
                         <>
                           <RequestActionButton
@@ -157,6 +162,7 @@ export default async function ItemDetailPage({
                       key={request.id}
                       request={request}
                       perspective="owner"
+                      borrowerTrust={trustScores[request.borrower_id]}
                       actions={
                         request.status === "approved" ? (
                           <RequestActionButton

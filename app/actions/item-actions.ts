@@ -35,6 +35,40 @@ function revalidateItemRoutes(id?: string): void {
   if (id) revalidatePath(`/items/${id}`);
 }
 
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+function readImageFile(formData: FormData): File | null {
+  const file = formData.get("imageFile");
+  return file instanceof File && file.size > 0 ? file : null;
+}
+
+async function uploadItemImage(
+  file: File,
+): Promise<{ url?: string; error?: string }> {
+  if (file.size > MAX_IMAGE_BYTES) {
+    return { error: "Image must be 3 MB or smaller" };
+  }
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    return { error: "Use a JPG, PNG, WebP or GIF image" };
+  }
+
+  const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+  const path = `${crypto.randomUUID()}.${extension}`;
+  const supabase = getSupabase();
+
+  const { error } = await supabase.storage
+    .from("item-images")
+    .upload(path, Buffer.from(await file.arrayBuffer()), {
+      contentType: file.type,
+    });
+
+  if (error) return { error: `Upload failed: ${error.message}` };
+
+  const { data } = supabase.storage.from("item-images").getPublicUrl(path);
+  return { url: data.publicUrl };
+}
+
 export async function createItemAction(
   _prevState: ActionState,
   formData: FormData,
@@ -51,6 +85,17 @@ export async function createItemAction(
   }
 
   const user = await getCurrentUser();
+
+  let imageUrl = parsed.data.imageUrl || null;
+  const imageFile = readImageFile(formData);
+  if (imageFile) {
+    const uploaded = await uploadItemImage(imageFile);
+    if (uploaded.error) {
+      return { ok: false, fieldErrors: { imageFile: [uploaded.error] } };
+    }
+    imageUrl = uploaded.url ?? null;
+  }
+
   const { data, error } = await getSupabase()
     .from("items")
     .insert({
@@ -58,7 +103,7 @@ export async function createItemAction(
       name: parsed.data.name,
       category: parsed.data.category,
       description: parsed.data.description || null,
-      image_url: parsed.data.imageUrl || null,
+      image_url: imageUrl,
     })
     .select("id")
     .single();
@@ -102,13 +147,23 @@ export async function updateItemAction(
     return { ok: false, error: "You can only edit your own items" };
   }
 
+  let imageUrl = parsed.data.imageUrl || null;
+  const imageFile = readImageFile(formData);
+  if (imageFile) {
+    const uploaded = await uploadItemImage(imageFile);
+    if (uploaded.error) {
+      return { ok: false, fieldErrors: { imageFile: [uploaded.error] } };
+    }
+    imageUrl = uploaded.url ?? null;
+  }
+
   const { error } = await supabase
     .from("items")
     .update({
       name: parsed.data.name,
       category: parsed.data.category,
       description: parsed.data.description || null,
-      image_url: parsed.data.imageUrl || null,
+      image_url: imageUrl,
     })
     .eq("id", id.data);
 

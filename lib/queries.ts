@@ -1,10 +1,12 @@
 import { addDays, format } from "date-fns";
 import { getSupabase } from "@/lib/supabase/server";
+import { trustScoreFor } from "@/lib/trust";
 import type {
   Category,
   ItemWithOwner,
   NotificationRow,
   RequestOverviewRow,
+  RequestStatus,
 } from "@/types";
 
 const ITEM_SELECT =
@@ -355,4 +357,42 @@ export async function getOwnerRequests(
     .returns<RequestOverviewRow[]>();
   if (error) throw new Error(error.message);
   return data ?? [];
+}
+
+// ---------- Trust scores ----------
+
+export interface TrustHistoryRow {
+  borrower_id: string;
+  status: RequestStatus;
+  return_date: string;
+  returned_at: string | null;
+  is_overdue: boolean;
+  days_overdue: number;
+}
+
+/**
+ * Computes each borrower's trust score from their full history in one query.
+ * Returns a map of user id -> score (0-100).
+ */
+export async function getTrustScores(
+  userIds: string[],
+): Promise<Record<string, number>> {
+  const unique = [...new Set(userIds)];
+  const scores: Record<string, number> = {};
+  if (unique.length === 0) return scores;
+
+  const { data, error } = await getSupabase()
+    .from("request_overview")
+    .select("borrower_id,status,return_date,returned_at,is_overdue,days_overdue")
+    .in("borrower_id", unique)
+    .in("status", ["returned", "approved"])
+    .returns<TrustHistoryRow[]>();
+
+  if (error) throw new Error(error.message);
+
+  const rows = data ?? [];
+  for (const id of unique) {
+    scores[id] = trustScoreFor(rows.filter((row) => row.borrower_id === id));
+  }
+  return scores;
 }

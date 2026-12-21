@@ -8,13 +8,15 @@ import {
   HandCoins,
   Inbox,
   Package,
+  ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { TrustMeter } from "@/components/trust-meter";
 import { RequestActionButton } from "@/components/requests/request-action-button";
 import { RequestRow, RequestSection } from "@/components/requests/request-row";
 import { getCurrentUser } from "@/lib/current-user";
-import { getDashboardData } from "@/lib/queries";
+import { getDashboardData, getTrustScores } from "@/lib/queries";
 import { formatDate, daysUntilDue } from "@/lib/status";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -70,6 +72,11 @@ function StatCard({
 export default async function DashboardPage() {
   const user = await getCurrentUser();
   const data = await getDashboardData(user.id);
+  const trustScores = await getTrustScores([
+    user.id,
+    ...data.incoming.map((request) => request.borrower_id),
+  ]);
+  const myTrust = trustScores[user.id] ?? 100;
 
   return (
     <div className="page-content">
@@ -111,6 +118,27 @@ export default async function DashboardPage() {
         />
       </div>
 
+      <section className="mb-7 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[12px] border border-[var(--color-border)] bg-white p-4 shadow-[var(--shadow-card)]">
+        <div className="flex min-w-[180px] items-center gap-2.5">
+          <span className="grid h-[34px] w-[34px] place-items-center rounded-[9px] bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+            <ShieldCheck size={16} strokeWidth={1.9} aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-xs font-semibold text-[var(--color-text)]">
+              Your trust meter
+            </p>
+            <p className="text-[10px] text-[var(--color-text-muted)]">
+              As a borrower on campus
+            </p>
+          </div>
+        </div>
+        <TrustMeter score={myTrust} className="min-w-[220px] max-w-sm flex-1" />
+        <p className="max-w-[320px] text-[10px] leading-relaxed text-[var(--color-text-secondary)]">
+          Owners see this score on your requests. Returning on time keeps it
+          green; late returns and overdue items move it towards red.
+        </p>
+      </section>
+
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(260px,0.85fr)]">
         <RequestSection
           title="Incoming Requests"
@@ -137,6 +165,7 @@ export default async function DashboardPage() {
                 key={request.id}
                 request={request}
                 perspective="owner"
+                borrowerTrust={trustScores[request.borrower_id]}
                 actions={
                   <>
                     <RequestActionButton

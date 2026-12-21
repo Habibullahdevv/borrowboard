@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { StatusBadge } from "@/components/status-badge";
+import { TrustChip } from "@/components/trust-meter";
 import { formatDate, isDueSoon } from "@/lib/status";
 import type { RequestOverviewRow } from "@/types";
 import type { ReactNode } from "react";
@@ -10,9 +11,15 @@ interface RequestRowProps {
   request: RequestOverviewRow;
   perspective: "owner" | "borrower";
   actions?: ReactNode;
+  borrowerTrust?: number;
 }
 
-export function RequestRow({ request, perspective, actions }: RequestRowProps) {
+export function RequestRow({
+  request,
+  perspective,
+  actions,
+  borrowerTrust,
+}: RequestRowProps) {
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-[var(--color-divider)] px-2 py-3 last:border-0 sm:flex-nowrap">
       <span className="grid h-9 w-9 flex-none place-items-center rounded-[9px] bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)]">
@@ -36,12 +43,17 @@ export function RequestRow({ request, perspective, actions }: RequestRowProps) {
             <StatusBadge status="due_soon" />
           ) : null}
         </div>
-        <p className="mt-1 text-[10px] text-[var(--color-text-secondary)]">
-          {perspective === "owner"
-            ? `Borrower: ${request.borrower_name}`
-            : `Owner: ${request.owner_name}`}
-          {" · "}Return by {formatDate(request.return_date)}
-        </p>
+        <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] text-[var(--color-text-secondary)]">
+          <span>
+            {perspective === "owner"
+              ? `Borrower: ${request.borrower_name}`
+              : `Owner: ${request.owner_name}`}
+          </span>
+          {perspective === "owner" && typeof borrowerTrust === "number" ? (
+            <TrustChip score={borrowerTrust} />
+          ) : null}
+          <span>· Return by {formatDate(request.return_date)}</span>
+        </div>
       </div>
       {actions ? (
         <div className="flex flex-none items-center gap-1.5">{actions}</div>

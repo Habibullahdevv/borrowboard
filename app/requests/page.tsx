@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/empty-state";
 import { RequestActionButton } from "@/components/requests/request-action-button";
 import { RequestRow } from "@/components/requests/request-row";
 import { getCurrentUser } from "@/lib/current-user";
-import { getOwnerRequests } from "@/lib/queries";
+import { getOwnerRequests, getTrustScores } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Requests" };
 
@@ -20,6 +20,9 @@ export default async function RequestsPage({
 
   const user = await getCurrentUser();
   const requests = await getOwnerRequests(user.id);
+  const trustScores = await getTrustScores(
+    requests.map((request) => request.borrower_id),
+  );
 
   const counts = {
     pending: requests.filter((r) => r.status === "pending").length,
@@ -88,6 +91,7 @@ export default async function RequestsPage({
                 key={request.id}
                 request={request}
                 perspective="owner"
+                borrowerTrust={trustScores[request.borrower_id]}
                 actions={
                   request.status === "pending" ? (
                     <>

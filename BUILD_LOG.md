@@ -42,7 +42,14 @@ Browser walkthrough of the official judge script found and fixed one real bug:
 
 - **Due-soon reminders:** approved lendings due within two days get an amber "Due soon" badge on the dashboard, My Stuff, marketplace listings and request rows. It is fully computed from the return date (no extra schema), so it can never get out of sync. Verified with a real request due the next day, visible to both owner and borrower.
 
-## Stage 7 — Deploy
+## Stage 7 — Trust, real demo photos and photo upload
+
+- **Trust meter:** computed from borrowing history (late returns and active overdue items lower it, on-time returns keep it green). One `trustScoreFor` helper feeds the dashboard meter (green → amber → red continuum with a marker) and a `TrustChip` shown to owners on every request row. Verified: a new student shows 100%, a student with an 11-day overdue item plus a 5-day-late return shows 25% (red), and owners see the borrower's % in the Requests inbox.
+- **Real demo pictures:** sourced via the Openverse API (CC-licensed Flickr photos) for six seed items; every URL was checked to return `200 image/jpeg` before seeding. Laptop intentionally keeps the category icon.
+- **Photo upload:** public `item-images` Supabase Storage bucket, server-side upload in the item action (JPG/PNG/WebP/GIF, max 3 MB, validated), `experimental.serverActions.bodySizeLimit` raised to 4 MB. Verified end to end: uploaded a photo in the browser and the stored public URL renders on the item page.
+- Seed migration updated with the photos and extra returned requests (one late, one on time) so a fresh database demonstrates the full trust range; the same rows were applied to the live database.
+
+## Stage 8 — Deploy
 
 - GitHub repo pushed; Vercel project linked; environment variables set for production/preview; Vercel Authentication protection disabled so judges can open the URL.
 - Production URL: https://borrowboard-seven.vercel.app

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -41,6 +41,9 @@ export function ItemForm({ item, ownerName }: ItemFormProps) {
   const [state, formAction, pending] = useActionState(
     item ? updateItemAction : createItemAction,
     INITIAL_STATE,
+  );
+  const [preview, setPreview] = useState<string | null>(
+    item?.image_url ?? null,
   );
 
   useEffect(() => {
@@ -134,6 +137,36 @@ export function ItemForm({ item, ownerName }: ItemFormProps) {
           Optional. Leave empty to show the category icon.
         </p>
         <FieldError messages={state.fieldErrors?.imageUrl} />
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="item-image-file">Or upload a photo</Label>
+        <Input
+          id="item-image-file"
+          name="imageFile"
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            setPreview(
+              file ? URL.createObjectURL(file) : (item?.image_url ?? null),
+            );
+          }}
+        />
+        <p className="text-[11px] text-[var(--color-text-muted)]">
+          JPG, PNG, WebP or GIF up to 3 MB. An uploaded file replaces the URL
+          above.
+        </p>
+        <FieldError messages={state.fieldErrors?.imageFile} />
+        {preview ? (
+          // Preview of a local blob or user-supplied URL.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={preview}
+            alt="Item preview"
+            className="h-24 w-32 rounded-[9px] border border-[var(--color-border)] object-cover"
+          />
+        ) : null}
       </div>
 
       <div className="flex items-center justify-end gap-2 pt-1">
