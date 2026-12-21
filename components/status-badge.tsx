@@ -23,6 +23,7 @@ const STATUS_CONFIG: Record<
   declined: { label: "Declined", className: "status-declined", icon: XCircle },
   returned: { label: "Returned", className: "status-returned", icon: RotateCcw },
   overdue: { label: "Overdue", className: "status-overdue", icon: AlertTriangle },
+  due_soon: { label: "Due soon", className: "status-pending", icon: Clock3 },
 };
 
 interface StatusBadgeProps {

@@ -11,7 +11,7 @@ export type Category = (typeof CATEGORIES)[number];
 
 export type ItemStatus = "available" | "lent_out";
 export type RequestStatus = "pending" | "approved" | "declined" | "returned";
-export type BadgeStatus = ItemStatus | RequestStatus | "overdue";
+export type BadgeStatus = ItemStatus | RequestStatus | "overdue" | "due_soon";
 
 export interface UserRow {
   id: string;

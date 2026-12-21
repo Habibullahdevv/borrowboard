@@ -5,7 +5,7 @@ import { CategoryIcon } from "@/components/category-icon";
 import { StatusBadge } from "@/components/status-badge";
 import { DeleteItemButton } from "@/components/items/delete-item-button";
 import { RequestActionButton } from "@/components/requests/request-action-button";
-import { formatDate } from "@/lib/status";
+import { formatDate, isDueSoon } from "@/lib/status";
 import type { ItemWithOwner, RequestOverviewRow } from "@/types";
 
 export function ListingCard({
@@ -28,6 +28,8 @@ export function ListingCard({
               status="overdue"
               daysOverdue={activeRequest.days_overdue}
             />
+          ) : activeRequest && isDueSoon(activeRequest.status, activeRequest.return_date) ? (
+            <StatusBadge status="due_soon" />
           ) : null}
         </div>
       </div>

@@ -38,7 +38,11 @@ Browser walkthrough of the official judge script found and fixed one real bug:
 
 - **Bug:** "Add student" silently failed because the server action validated a `redirectTo` field the dialog never submitted. **Fix:** removed the unused field from the action schema. Verified afterwards by creating "Fatima Khan" from the UI.
 
-## Stage 6 — Deploy
+## Stage 6 — Optional feature (P3)
+
+- **Due-soon reminders:** approved lendings due within two days get an amber "Due soon" badge on the dashboard, My Stuff, marketplace listings and request rows. It is fully computed from the return date (no extra schema), so it can never get out of sync. Verified with a real request due the next day, visible to both owner and borrower.
+
+## Stage 7 — Deploy
 
 - GitHub repo pushed; Vercel project linked; environment variables set for production/preview; Vercel Authentication protection disabled so judges can open the URL.
 - Production URL: https://borrowboard-seven.vercel.app

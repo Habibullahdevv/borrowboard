@@ -11,6 +11,21 @@ export function isOverdue(status: RequestStatus, returnDate: string): boolean {
   return status === "approved" && overdueDays(returnDate) > 0;
 }
 
+/** Days left until the return date (negative when past). */
+export function daysUntilDue(returnDate: string): number {
+  return differenceInCalendarDays(parseISO(returnDate), new Date());
+}
+
+/** Approved and due within the next two days (and not overdue). */
+export function isDueSoon(
+  status: RequestStatus,
+  returnDate: string,
+): boolean {
+  if (status !== "approved") return false;
+  const days = daysUntilDue(returnDate);
+  return days >= 0 && days <= 2;
+}
+
 export function formatDate(date: string): string {
   return format(parseISO(date), "MMM d, yyyy");
 }

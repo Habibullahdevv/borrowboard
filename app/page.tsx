@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
+  Clock3,
   HandCoins,
   Inbox,
   Package,
@@ -14,7 +15,7 @@ import { RequestActionButton } from "@/components/requests/request-action-button
 import { RequestRow, RequestSection } from "@/components/requests/request-row";
 import { getCurrentUser } from "@/lib/current-user";
 import { getDashboardData } from "@/lib/queries";
-import { formatDate } from "@/lib/status";
+import { formatDate, daysUntilDue } from "@/lib/status";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -161,14 +162,15 @@ export default async function DashboardPage() {
               Attention Needed
             </h2>
           </div>
-          {data.overdueRequests.length === 0 ? (
+          {data.overdueRequests.length === 0 &&
+          data.dueSoonRequests.length === 0 ? (
             <div className="rounded-[12px] border border-[var(--color-success-border)] bg-[var(--color-success-soft)] p-4">
               <p className="flex items-center gap-2 text-[11px] font-semibold text-[var(--color-success)]">
                 <CheckCircle2 size={13} aria-hidden="true" />
                 Everything is on time
               </p>
               <p className="mt-2 text-[11px] leading-relaxed text-[var(--color-text-secondary)]">
-                No borrowed items are past their return date.
+                No items need attention right now.
               </p>
             </div>
           ) : (
@@ -199,6 +201,35 @@ export default async function DashboardPage() {
                   </Link>
                 </div>
               ))}
+              {data.dueSoonRequests.map((request) => {
+                const days = daysUntilDue(request.return_date);
+                return (
+                  <div
+                    key={request.id}
+                    className="rounded-[12px] border border-[var(--color-warning-border)] bg-[var(--color-warning-soft)] p-3.5"
+                  >
+                    <p className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.04em] text-[var(--color-warning)] uppercase">
+                      <Clock3 size={12} aria-hidden="true" />
+                      Due soon ·{" "}
+                      {days === 0 ? "today" : `in ${days} ${days === 1 ? "day" : "days"}`}
+                    </p>
+                    <p className="mt-2 text-xs font-semibold text-[var(--color-text)]">
+                      {request.item_name}
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-[var(--color-text-secondary)]">
+                      Borrower: {request.borrower_name} · Due{" "}
+                      {formatDate(request.return_date)}
+                    </p>
+                    <Link
+                      href={`/items/${request.item_id}`}
+                      className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--color-warning)] hover:underline"
+                    >
+                      View details
+                      <ArrowRight size={10} aria-hidden="true" />
+                    </Link>
+                  </div>
+                );
+              })}
             </div>
           )}
         </section>

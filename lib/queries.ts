@@ -1,3 +1,4 @@
+import { addDays, format } from "date-fns";
 import { getSupabase } from "@/lib/supabase/server";
 import type {
   Category,
@@ -158,6 +159,7 @@ export interface DashboardData {
   overdue: number;
   incoming: RequestOverviewRow[];
   overdueRequests: RequestOverviewRow[];
+  dueSoonRequests: RequestOverviewRow[];
   recent: RequestOverviewRow[];
 }
 
@@ -165,6 +167,8 @@ export async function getDashboardData(
   userId: string,
 ): Promise<DashboardData> {
   const supabase = getSupabase();
+  const today = format(new Date(), "yyyy-MM-dd");
+  const inTwoDays = format(addDays(new Date(), 2), "yyyy-MM-dd");
   const [
     itemsRes,
     availableRes,
@@ -172,6 +176,7 @@ export async function getDashboardData(
     overdueRes,
     incomingRes,
     overdueListRes,
+    dueSoonRes,
     recentRes,
   ] = await Promise.all([
     supabase
@@ -212,6 +217,16 @@ export async function getDashboardData(
     supabase
       .from("request_overview")
       .select(REQUEST_OVERVIEW_SELECT)
+      .eq("owner_id", userId)
+      .eq("status", "approved")
+      .gte("return_date", today)
+      .lte("return_date", inTwoDays)
+      .order("return_date", { ascending: true })
+      .limit(5)
+      .returns<RequestOverviewRow[]>(),
+    supabase
+      .from("request_overview")
+      .select(REQUEST_OVERVIEW_SELECT)
       .or(`owner_id.eq.${userId},borrower_id.eq.${userId}`)
       .order("created_at", { ascending: false })
       .limit(6)
@@ -225,6 +240,7 @@ export async function getDashboardData(
     overdueRes,
     incomingRes,
     overdueListRes,
+    dueSoonRes,
     recentRes,
   ]) {
     if (res.error) throw new Error(res.error.message);
@@ -237,6 +253,7 @@ export async function getDashboardData(
     overdue: overdueRes.count ?? 0,
     incoming: incomingRes.data ?? [],
     overdueRequests: overdueListRes.data ?? [],
+    dueSoonRequests: dueSoonRes.data ?? [],
     recent: recentRes.data ?? [],
   };
 }

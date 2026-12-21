@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { StatusBadge } from "@/components/status-badge";
-import { formatDate } from "@/lib/status";
+import { formatDate, isDueSoon } from "@/lib/status";
 import type { RequestOverviewRow } from "@/types";
 import type { ReactNode } from "react";
 
@@ -32,6 +32,8 @@ export function RequestRow({ request, perspective, actions }: RequestRowProps) {
               status="overdue"
               daysOverdue={request.days_overdue}
             />
+          ) : isDueSoon(request.status, request.return_date) ? (
+            <StatusBadge status="due_soon" />
           ) : null}
         </div>
         <p className="mt-1 text-[10px] text-[var(--color-text-secondary)]">
