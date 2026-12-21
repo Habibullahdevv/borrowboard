@@ -159,6 +159,31 @@ export default async function BrowsePage({
         </aside>
 
         <div className="min-w-0">
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            {(
+              [
+                { value: "all", label: "All items" },
+                { value: "available", label: "Available now" },
+                { value: "lent_out", label: "Lent out" },
+              ] as const
+            ).map((option) => (
+              <Link
+                key={option.value}
+                href={href({ availability: option.value })}
+                aria-current={
+                  availability === option.value ? "true" : undefined
+                }
+                className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-medium transition-colors ${
+                  availability === option.value
+                    ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]"
+                    : "border-[var(--color-border)] bg-white text-[var(--color-text-secondary)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-text)]"
+                }`}
+              >
+                {option.label}
+              </Link>
+            ))}
+          </div>
+
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <BrowseSearchInput initialValue={q} />
             <SortSelect value={sort} />
