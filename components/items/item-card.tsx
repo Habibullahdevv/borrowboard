@@ -23,11 +23,13 @@ export function ItemCard({
       href={`/items/${item.id}`}
       className="group flex min-w-0 flex-col overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-white transition-[border-color,box-shadow] hover:border-[var(--color-border-strong)] hover:shadow-[0_4px_14px_rgba(22,34,51,0.065)]"
     >
-      <div className="relative m-3 mb-0 grid min-h-[112px] place-items-center overflow-hidden rounded-[9px] bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)]">
+      <div className="relative m-3 mb-0 grid min-h-[168px] place-items-center overflow-hidden rounded-[9px] bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)]">
         <ItemImage
           src={item.image_url}
           seed={item.id}
-          className="h-[112px] w-full object-cover"
+          width={800}
+          height={500}
+          className="h-[168px] w-full object-cover"
         />
         <div className="absolute top-2 left-2 flex flex-wrap gap-1">
           <StatusBadge status={item.status} />
