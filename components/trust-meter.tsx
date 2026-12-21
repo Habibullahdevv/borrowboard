@@ -41,7 +41,10 @@ export function TrustMeter({
       >
         <span
           className="absolute top-1/2 h-3.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_1px_3px_rgba(22,34,51,0.3)]"
-          style={{ left: `${score}%`, background: tier.color }}
+          style={{
+            left: `${Math.min(98, Math.max(2, score))}%`,
+            background: tier.color,
+          }}
         />
       </div>
       <p className="mt-1 text-[10px] font-medium" style={{ color: tier.color }}>

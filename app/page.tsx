@@ -75,6 +75,7 @@ export default async function DashboardPage() {
   const trustScores = await getTrustScores([
     user.id,
     ...data.incoming.map((request) => request.borrower_id),
+    ...data.lentRequests.map((request) => request.borrower_id),
   ]);
   const myTrust = trustScores[user.id] ?? 100;
 
@@ -262,6 +263,46 @@ export default async function DashboardPage() {
             </div>
           )}
         </section>
+      </div>
+
+      <div className="mt-5">
+        <RequestSection
+          title="Lent Out"
+          description="Who has your items right now, their trust score and when it is due back."
+          action={
+            <Link
+              href="/my-stuff"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--color-primary)] hover:underline"
+            >
+              Manage in My Stuff
+              <ArrowRight size={11} aria-hidden="true" />
+            </Link>
+          }
+        >
+          {data.lentRequests.length === 0 ? (
+            <EmptyState
+              icon={HandCoins}
+              title="Nothing lent out"
+              description="When you approve a request, the borrower, trust score and due date appear here."
+            />
+          ) : (
+            data.lentRequests.map((request) => (
+              <RequestRow
+                key={request.id}
+                request={request}
+                perspective="owner"
+                borrowerTrust={trustScores[request.borrower_id]}
+                actions={
+                  <RequestActionButton
+                    kind="return"
+                    requestId={request.id}
+                    itemName={request.item_name}
+                  />
+                }
+              />
+            ))
+          )}
+        </RequestSection>
       </div>
 
       <div className="mt-5">

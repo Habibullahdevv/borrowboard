@@ -27,6 +27,7 @@ export interface ItemRow {
   category: Category;
   description: string | null;
   image_url: string | null;
+  pickup_location: string | null;
   status: ItemStatus;
   created_at: string;
 }

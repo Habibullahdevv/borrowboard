@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, Pencil } from "lucide-react";
+import { CalendarDays, MapPin, Pencil } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { CategoryIcon } from "@/components/category-icon";
 import { StatusBadge } from "@/components/status-badge";
 import { UserAvatar } from "@/components/user-avatar";
+import { ItemImage } from "@/components/items/item-image";
 import { DeleteItemButton } from "@/components/items/delete-item-button";
 import { RequestActionButton } from "@/components/requests/request-action-button";
 import { RequestItemForm } from "@/components/requests/request-item-form";
@@ -59,18 +59,12 @@ export default async function ItemDetailPage({
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-6">
           <article className="overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-white shadow-[var(--shadow-card)]">
-            <div className="relative grid min-h-[200px] place-items-center bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)]">
-              {item.image_url ? (
-                // User-supplied URLs can point at any host, so next/image is not used here.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={item.image_url}
-                  alt=""
-                  className="max-h-[280px] w-full object-cover"
-                />
-              ) : (
-                <CategoryIcon category={item.category} size={44} />
-              )}
+            <div className="relative grid min-h-[200px] place-items-center overflow-hidden bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)]">
+              <ItemImage
+                src={item.image_url}
+                seed={item.id}
+                className="max-h-[280px] w-full object-cover"
+              />
               <div className="absolute top-3 left-3 flex gap-1.5">
                 <StatusBadge status={item.status} />
                 {approved?.is_overdue ? (
@@ -108,6 +102,12 @@ export default async function ItemDetailPage({
                   <CalendarDays size={13} aria-hidden="true" />
                   Listed {formatDate(item.created_at)}
                 </span>
+                {item.pickup_location ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin size={13} aria-hidden="true" />
+                    Pickup: {item.pickup_location}
+                  </span>
+                ) : null}
               </div>
             </div>
           </article>

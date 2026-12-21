@@ -7,7 +7,7 @@ import { ItemCard } from "@/components/items/item-card";
 import { EmptyState } from "@/components/empty-state";
 import { BrowseSearchInput } from "@/components/browse/search-input";
 import { SortSelect } from "@/components/browse/sort-select";
-import { getMarketplaceItems } from "@/lib/queries";
+import { getApprovedRequestsForItems, getMarketplaceItems } from "@/lib/queries";
 import { CATEGORIES, type Category } from "@/types";
 
 export const metadata: Metadata = { title: "Marketplace" };
@@ -61,6 +61,9 @@ export default async function BrowsePage({
     availability,
     sort,
   });
+  const approvedByItem = await getApprovedRequestsForItems(
+    items.map((item) => item.id),
+  );
 
   const current = { q, category, availability, sort };
   function href(updates: Partial<typeof current>): string {
@@ -183,7 +186,11 @@ export default async function BrowsePage({
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {items.map((item) => (
-                <ItemCard key={item.id} item={item} />
+                <ItemCard
+                  key={item.id}
+                  item={item}
+                  activeRequest={approvedByItem[item.id]}
+                />
               ))}
             </div>
           )}

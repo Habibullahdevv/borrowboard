@@ -18,6 +18,10 @@ const itemSchema = z.object({
     .string()
     .trim()
     .max(500, "Description must be at most 500 characters"),
+  pickupLocation: z
+    .string()
+    .trim()
+    .max(120, "Pickup location must be at most 120 characters"),
   imageUrl: z
     .string()
     .trim()
@@ -77,6 +81,7 @@ export async function createItemAction(
     name: formData.get("name"),
     category: formData.get("category"),
     description: formData.get("description") ?? "",
+    pickupLocation: formData.get("pickupLocation") ?? "",
     imageUrl: formData.get("imageUrl") ?? "",
   });
 
@@ -103,6 +108,7 @@ export async function createItemAction(
       name: parsed.data.name,
       category: parsed.data.category,
       description: parsed.data.description || null,
+      pickup_location: parsed.data.pickupLocation || null,
       image_url: imageUrl,
     })
     .select("id")
@@ -127,6 +133,7 @@ export async function updateItemAction(
     name: formData.get("name"),
     category: formData.get("category"),
     description: formData.get("description") ?? "",
+    pickupLocation: formData.get("pickupLocation") ?? "",
     imageUrl: formData.get("imageUrl") ?? "",
   });
 
@@ -163,6 +170,7 @@ export async function updateItemAction(
       name: parsed.data.name,
       category: parsed.data.category,
       description: parsed.data.description || null,
+      pickup_location: parsed.data.pickupLocation || null,
       image_url: imageUrl,
     })
     .eq("id", id.data);

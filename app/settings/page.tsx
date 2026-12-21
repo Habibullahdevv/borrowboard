@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Check, Database, Users } from "lucide-react";
 import { UserAvatar } from "@/components/user-avatar";
+import { ProfileForm } from "@/components/settings/profile-form";
 import { getAllUsers, getCurrentUser } from "@/lib/current-user";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -27,21 +28,7 @@ export default async function SettingsPage() {
           <h2 className="text-sm font-semibold text-[var(--color-text)]">
             Current profile
           </h2>
-          <div className="mt-4 flex items-center gap-3">
-            <UserAvatar
-              name={currentUser.name}
-              color={currentUser.avatar_color}
-              size={44}
-            />
-            <div>
-              <p className="text-[15px] font-semibold text-[var(--color-text)]">
-                {currentUser.name}
-              </p>
-              <p className="text-[11px] text-[var(--color-text-muted)]">
-                Student · Campus member
-              </p>
-            </div>
-          </div>
+          <ProfileForm user={currentUser} />
           <p className="mt-4 border-t border-[var(--color-divider)] pt-3 text-[11px] leading-relaxed text-[var(--color-text-secondary)]">
             Use the user menu in the header to switch student or add a new one.
             This demo runs without passwords so every flow is quick to test.

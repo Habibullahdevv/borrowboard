@@ -32,6 +32,9 @@ export default async function MyStuffPage({
   );
 
   const activeByItem = new Map(data.lent.map((r) => [r.item_id, r]));
+  const overdueCount = [...data.lent, ...data.borrowed].filter(
+    (request) => request.is_overdue,
+  ).length;
   const listings =
     statusTab === "all"
       ? data.listings
@@ -52,6 +55,49 @@ export default async function MyStuffPage({
             Add New Item
           </Link>
         </Button>
+      </div>
+
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          {
+            label: "Incoming",
+            value: data.incoming.length,
+            className: "bg-[var(--color-warning-soft)]",
+            valueClass: "text-[var(--color-warning)]",
+          },
+          {
+            label: "Lent out",
+            value: data.lent.length,
+            className: "bg-[var(--color-info-soft)]",
+            valueClass: "text-[var(--color-info)]",
+          },
+          {
+            label: "Borrowed",
+            value: data.borrowed.length,
+            className: "bg-white",
+            valueClass: "text-[var(--color-text)]",
+          },
+          {
+            label: "Overdue",
+            value: overdueCount,
+            className: "bg-[var(--color-danger-soft)]",
+            valueClass: "text-[var(--color-danger)]",
+          },
+        ].map((stat) => (
+          <div
+            key={stat.label}
+            className={`rounded-[12px] border border-[var(--color-border)] p-3 shadow-[var(--shadow-card)] ${stat.className}`}
+          >
+            <p
+              className={`text-xl leading-none font-bold ${stat.valueClass}`}
+            >
+              {stat.value}
+            </p>
+            <p className="mt-1.5 text-[9px] font-semibold tracking-[0.06em] text-[var(--color-text-secondary)] uppercase">
+              {stat.label}
+            </p>
+          </div>
+        ))}
       </div>
 
       <section className="mb-6 rounded-[12px] border border-[var(--color-border)] bg-white shadow-[var(--shadow-card)]">

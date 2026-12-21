@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { CategoryIcon } from "@/components/category-icon";
+import { ItemImage } from "@/components/items/item-image";
 import { StatusBadge } from "@/components/status-badge";
 import { TrustChip } from "@/components/trust-meter";
 import { formatDate, isDueSoon } from "@/lib/status";
@@ -22,8 +22,14 @@ export function RequestRow({
 }: RequestRowProps) {
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-[var(--color-divider)] px-2 py-3 last:border-0 sm:flex-nowrap">
-      <span className="grid h-9 w-9 flex-none place-items-center rounded-[9px] bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)]">
-        <CategoryIcon category={request.category} size={17} />
+      <span className="h-11 w-11 flex-none overflow-hidden rounded-[9px] bg-[var(--color-surface-subtle)]">
+        <ItemImage
+          src={request.image_url}
+          seed={request.item_id}
+          width={88}
+          height={88}
+          className="h-11 w-11 object-cover"
+        />
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">

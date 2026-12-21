@@ -125,6 +125,21 @@ export function ItemForm({ item, ownerName }: ItemFormProps) {
       </div>
 
       <div className="flex flex-col gap-1.5">
+        <Label htmlFor="item-pickup">Pickup location</Label>
+        <Input
+          id="item-pickup"
+          name="pickupLocation"
+          defaultValue={item?.pickup_location ?? ""}
+          placeholder="e.g. Reading Room Desk 4"
+          maxLength={120}
+        />
+        <p className="text-[11px] text-[var(--color-text-muted)]">
+          Where borrowers can collect the item.
+        </p>
+        <FieldError messages={state.fieldErrors?.pickupLocation} />
+      </div>
+
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor="item-image">Image URL</Label>
         <Input
           id="item-image"

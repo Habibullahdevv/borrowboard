@@ -10,7 +10,7 @@ import type {
 } from "@/types";
 
 const ITEM_SELECT =
-  "id,owner_id,name,category,description,image_url,status,created_at, owner:users!items_owner_id_fkey(id,name)";
+  "id,owner_id,name,category,description,image_url,pickup_location,status,created_at, owner:users!items_owner_id_fkey(id,name)";
 
 const REQUEST_OVERVIEW_SELECT =
   "id,item_id,borrower_id,return_date,status,created_at,approved_at,returned_at,item_name,category,image_url,owner_id,owner_name,borrower_name,is_overdue,days_overdue";
@@ -152,6 +152,22 @@ export async function getMyPendingRequestForItem(
   return data;
 }
 
+export async function getApprovedRequestsForItems(
+  itemIds: string[],
+): Promise<Record<string, RequestOverviewRow>> {
+  if (itemIds.length === 0) return {};
+  const { data, error } = await getSupabase()
+    .from("request_overview")
+    .select(REQUEST_OVERVIEW_SELECT)
+    .in("item_id", itemIds)
+    .eq("status", "approved")
+    .returns<RequestOverviewRow[]>();
+  if (error) throw new Error(error.message);
+  const map: Record<string, RequestOverviewRow> = {};
+  for (const row of data ?? []) map[row.item_id] = row;
+  return map;
+}
+
 // ---------- Dashboard ----------
 
 export interface DashboardData {
@@ -162,6 +178,7 @@ export interface DashboardData {
   incoming: RequestOverviewRow[];
   overdueRequests: RequestOverviewRow[];
   dueSoonRequests: RequestOverviewRow[];
+  lentRequests: RequestOverviewRow[];
   recent: RequestOverviewRow[];
 }
 
@@ -179,6 +196,7 @@ export async function getDashboardData(
     incomingRes,
     overdueListRes,
     dueSoonRes,
+    lentListRes,
     recentRes,
   ] = await Promise.all([
     supabase
@@ -229,6 +247,14 @@ export async function getDashboardData(
     supabase
       .from("request_overview")
       .select(REQUEST_OVERVIEW_SELECT)
+      .eq("owner_id", userId)
+      .eq("status", "approved")
+      .order("return_date", { ascending: true })
+      .limit(8)
+      .returns<RequestOverviewRow[]>(),
+    supabase
+      .from("request_overview")
+      .select(REQUEST_OVERVIEW_SELECT)
       .or(`owner_id.eq.${userId},borrower_id.eq.${userId}`)
       .order("created_at", { ascending: false })
       .limit(6)
@@ -243,6 +269,7 @@ export async function getDashboardData(
     incomingRes,
     overdueListRes,
     dueSoonRes,
+    lentListRes,
     recentRes,
   ]) {
     if (res.error) throw new Error(res.error.message);
@@ -256,6 +283,7 @@ export async function getDashboardData(
     incoming: incomingRes.data ?? [],
     overdueRequests: overdueListRes.data ?? [],
     dueSoonRequests: dueSoonRes.data ?? [],
+    lentRequests: lentListRes.data ?? [],
     recent: recentRes.data ?? [],
   };
 }
