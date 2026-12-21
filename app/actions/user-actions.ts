@@ -24,7 +24,6 @@ const addStudentSchema = z.object({
     .trim()
     .min(2, "Name must be at least 2 characters")
     .max(60, "Name must be at most 60 characters"),
-  redirectTo: redirectSchema,
 });
 
 async function setCurrentUserCookie(userId: string): Promise<void> {
@@ -63,7 +62,6 @@ export async function addStudentAction(
 ): Promise<ActionState> {
   const parsed = addStudentSchema.safeParse({
     name: formData.get("name"),
-    redirectTo: formData.get("redirectTo"),
   });
 
   if (!parsed.success) {
